@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudflare Serverless 免費版功能與雙重額度說明書 - Falo Quick Scan & Web Share</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --accent-purple: #a855f7;
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --shadow-glow: 0 0 20px rgba(168, 85, 247, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #c084fc;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-top: 10px;
+    }
+
+    /* Info Alert Box */
+    .alert-banner {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .alert-icon {
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+    }
+
+    .alert-content {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    /* Feature Grid Section */
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 35px 0 15px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 4px solid var(--accent-purple);
+      padding-left: 12px;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(168, 85, 247, 0.25);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .card-quota {
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-list {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .card-list li {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .card-list li::before {
+      content: "•";
+      color: var(--accent-purple);
+      font-weight: bold;
+    }
+
+    /* Table Styling */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 30px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.5);
+      color: #fff;
+      font-weight: 600;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-kv { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+    .badge-d1 { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+    .badge-r2 { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+
+    /* Codeblock Styling */
+    pre {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      color: #38bdf8;
+      margin-bottom: 25px;
+    }
+
+    .code-comment { color: #64748b; }
+    .code-keyword { color: #f472b6; }
+    .code-string { color: #a855f7; }
+
+    /* Footer copyright details */
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 25px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div class="logo">Cloudflare Serverless Manual</div>
+      <div class="subtitle">極簡 AI 圖片分析與快速分享平台雲端能力手冊</div>
+      <div class="tag-badge">POC 1.06 雙重額度版架構 (含 AI 點數與發布次數分流)</div>
+    </header>
+
+    <!-- Info Banner -->
+    <div class="alert-banner">
+      <span class="alert-icon">⚡</span>
+      <div class="alert-content">
+        <strong>混合雲架構設計優勢：</strong> 由於所有發布的行動網頁皆編譯為 <strong>Single-File HTML</strong> (圖片皆內嵌為 Base64)，網頁下載與載入完全透過 CDN 靜態發送，<strong>享有免費且無限的下載頻寬流量</strong>，完全不需支付 AWS/GCP 的高昂流出頻寬費，且免除 R2 的 Egress 額度上限！
+      </div>
+    </div>
+
+    <!-- Section 1: Services Grid -->
+    <div class="section-title">☁️ 雲端無伺服器核心功能拼圖</div>
+    <div class="grid-container">
+      
+      <!-- Card 1: Pages -->
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <div class="card-title">Cloudflare Pages (靜態託管)</div>
+        <div class="card-quota">Quota: 免費無限流量 / 無限專案</div>
+        <ul class="card-list">
+          <li>託管全站管理後台（如 `index.html`, `style.css` 等檔案）。</li>
+          <li>自適應全球 CDN 節點快取，確保打開控制台秒開。</li>
+          <li>支援綁定多個自訂網域，並自動完成免費 SSL 證書部署。</li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Workers -->
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">Cloudflare Workers (動態計算)</div>
+        <div class="card-quota">Quota: 每日免費 100,000 次 API 請求</div>
+        <ul class="card-list">
+          <li>取代傳統 Node.js/Express，作為極速 Serverless API 後端。</li>
+          <li><strong>0 毫秒冷啟動</strong>，比傳統 AWS Lambda 快非常多。</li>
+          <li>負責上傳 FormData 解析、動態 Single-File HTML 套版編譯。</li>
+        </ul>
+      </div>
+
+      <!-- Card 3: KV Store -->
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Cloudflare KV (Key-Value 快取)</div>
+        <div class="card-quota">Quota: 1GB 容量 / 日寫1千次 / 日讀10萬次</div>
+        <ul class="card-list">
+          <li>極速讀寫，儲存編譯發布出來的 HTML 網頁代碼與二進位圖片。</li>
+          <li>實作全域計數器（`global_quota`），達成跨裝置同步剩餘額度。</li>
+        </ul>
+      </div>
+
+      <!-- Card 4: Email Routing -->
+      <div class="card">
+        <div class="card-icon">📧</div>
+        <div class="card-title">Cloudflare Email (電子郵件路由)</div>
+        <div class="card-quota">Quota: 0容量限制 / 無限轉寄地址</div>
+        <ul class="card-list">
+          <li><strong>電子郵件接收轉寄</strong>：自定義域名郵件（如 `service@domain.com`）免費且即時轉寄至個人 Gmail/Outlook 等任何信箱。</li>
+          <li><strong>Email Workers</strong>：在網關端使用 JS 程式進行郵件分流、關鍵字垃圾信退信或自動回信。</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Section 1.5: Preset Classification Table -->
+    <div class="section-title">🏷️ Falo 既有行銷版型分類依據特徵表</div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>版型 Key</th>
+            <th>版型預設名稱</th>
+            <th>適用領域與特徵</th>
+            <th>分類核心關鍵字</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>`cake`</strong></td>
+            <td>🍓 草莓戚風蛋糕版型</td>
+            <td>食品零售、生日甜點、下午茶預購、手工烘焙。</td>
+            <td>手工現做、預購、減糖、限量、美味食感。</td>
+          </tr>
+          <tr>
+            <td><strong>`photo`</strong></td>
+            <td>📷 婚禮紀錄攝影版型</td>
+            <td>專業接案、預約預防、個人攝影工作室、沙龍照。</td>
+            <td>檔期預約、方案價目表、解析度、質感風格、回憶。</td>
+          </tr>
+          <tr>
+            <td><strong>`charity`</strong></td>
+            <td>🏘️ 社區手工皂版型</td>
+            <td>社會企業、慈善義賣會、社區長照服務、弱勢募款。</td>
+            <td>義賣、天然無添加、植萃、愛心、社會公益、捐贈。</td>
+          </tr>
+          <tr>
+            <td><strong>`stall`</strong></td>
+            <td>🧺 山間手作工藝版型</td>
+            <td>文創市集攤商、手工DIY課程推廣、傳統民俗工藝品。</td>
+            <td>工藝美學、手作體驗、老街市集、陶藝編織。</td>
+          </tr>
+          <tr>
+            <td><strong>`cafe_menu`</strong></td>
+            <td>☕ 日和咖啡推薦版型</td>
+            <td>咖啡簡餐菜單展示、飲品價格清單、套餐優惠推薦。</td>
+            <td>今日特選、套餐組合、每日限量、放鬆、下午茶.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 1.8: Gemini Dynamic Checkboxes -->
+    <div class="section-title">🤖 Gemini API 局部欄位勾選與附加 Prompt 機制</div>
+    <div class="card" style="margin-bottom: 30px;">
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+        為了應對未來更複雜的動態網頁欄位編輯（新增、刪除、排序），系統設計了<strong>「按需局部更新」</strong>架構：
+      </p>
+      <ul class="card-list" style="font-size: 0.85rem; color: var(--text-muted); margin-left: 10px;">
+        <li><strong>局部勾選 (`[x] AI建議`)</strong>：每個文案欄位旁都有獨立勾選框。勾選後，該欄位 Key 將加入 API 請求的 JSON Schema，回傳後僅更新有勾選的欄位，保留未勾選欄位的手動修改。</li>
+        <li><strong>附加式 Prompt (Supplementary Instruct)</strong>：使用者的 Prompt 輸入將被動態附加在主提示詞最尾端，作為細部微調風格、追加限定折扣的額外方針。</li>
+        <li><strong>JSON 直出對接</strong>：呼叫 Google 官方 Gemini <code>generateContent</code> 時帶入 <code>responseMimeType: "application/json"</code> 確保格式安全。</li>
+      </ul>
+    </div>
+
+    <!-- Section 2: Storage Table -->
+    <div class="section-title">📦 Cloudflare 雲端儲存矩陣對比</div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>儲存模組</th>
+            <th>免費額度</th>
+            <th>底層特性</th>
+            <th>適合儲存資源</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="table-badge badge-kv">Cloudflare KV</span></td>
+            <td>1 GB 空間<br>・ 讀 10 萬次 / 日<br>・ 寫 1,000 次 / 日</td>
+            <td>全球邊緣節點極速讀取，讀多寫少，分散式鍵值對。</td>
+            <td>發布出來的 Single-File HTML 網頁字串、全局額度狀態。</td>
+          </tr>
+          <tr>
+            <td><span class="table-badge badge-d1">Cloudflare D1</span></td>
+            <td>5 GB 空間<br>・ 讀 500 萬次 / 日<br>・ 寫 10 萬次 / 日</td>
+            <td>Serverless SQL 關係型資料庫 (SQLite)。</td>
+            <td>會員帳號、密碼哈希、評論區留言、店家聯絡表單、點讚計數。</td>
+          </tr>
+          <tr>
+            <td><span class="table-badge badge-r2">Cloudflare R2</span></td>
+            <td>10 GB 空間<br>・ 寫 100 萬次 / 月<br>・ 讀 1,000 萬次 / 月</td>
+            <td>相容 AWS S3，<strong>免下載流量費（0 Egress Fee）</strong>。</td>
+            <td>使用者上傳的大尺寸原圖、PDF 行銷手冊、短影音檔案。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 3: Email Routing Guides -->
+    <div class="section-title">📧 Email Workers 程式控制路由實作 (JavaScript)</div>
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+      當有人寄信到您的自訂域名，您可以綁定以下 Worker 來實現自動垃圾信拒收、依據主旨智慧轉寄不同部門信箱：
+    </p>
+    <pre>
+<span class="code-keyword">export default</span> {
+  <span class="code-keyword">async</span> email(message, env, ctx) {
+    <span class="code-keyword">const</span> subject = message.headers.get(<span class="code-string">"subject"</span>) || <span class="code-string">""</span>;
+
+    <span class="code-comment">// 1. 垃圾信攔截與拒收退信</span>
+    <span class="code-keyword">if</span> (subject.includes(<span class="code-string">"廣告"</span>) || subject.includes(<span class="code-string">"免費推廣"</span>)) {
+      message.setReject(<span class="code-string">"拒絕接收垃圾郵件"</span>);
+      <span class="code-keyword">return</span>;
+    }
+
+    <span class="code-comment">// 2. 條件分流轉寄</span>
+    <span class="code-keyword">if</span> (subject.includes(<span class="code-string">"求助"</span>) || subject.includes(<span class="code-string">"客服"</span>)) {
+      <span class="code-keyword">await</span> message.forward(<span class="code-string">"support-team@gmail.com"</span>);
+    } <span class="code-keyword">else</span> <span class="code-keyword">if</span> (subject.includes(<span class="code-string">"报價"</span>)) {
+      <span class="code-keyword">await</span> message.forward(<span class="code-string">"sales-team@gmail.com"</span>);
+    } <span class="code-keyword">else</span> {
+      <span class="code-keyword">await</span> message.forward(<span class="code-string">"general-inbox@gmail.com"</span>);
+    }
+  }
+}
+    </pre>
+
+    <div class="section-title">📤 從 Workers 發送郵件 (MailChannels 方案)</div>
+    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+      在 Workers 內部，我們可以直接呼叫 MailChannels API，在完全免費且免註冊的情況下，發送通知電子郵件給使用者：
+    </p>
+    <pre>
+<span class="code-keyword">const</span> sendRequest = <span class="code-keyword">new</span> Request(<span class="code-string">"https://api.mailchannels.net/tx/v1/send"</span>, {
+  method: <span class="code-string">"POST"</span>,
+  headers: { <span class="code-string">"content-type"</span>: <span class="code-string">"application/json"</span> },
+  body: JSON.stringify({
+    personalizations: [{ to: [{ email: <span class="code-string">"target@gmail.com"</span>, name: <span class="code-string">"收件者"</span> }] }],
+    from: { email: <span class="code-string">"no-reply@formosa-ai.com"</span>, name: <span class="code-string">"Falo 系統通知"</span> },
+    subject: <span class="code-string">"行動網頁已成功發布"</span>,
+    content: [{ type: <span class="code-string">"text/html"</span>, value: <span class="code-string">"&lt;h1&gt;您的 Falo 分享網頁已發布成功！&lt;/h1&gt;"</span> }]
+  })
+});
+<span class="code-keyword">await</span> fetch(sendRequest);
+    </pre>
+
+    <!-- Section 4: AI Advisor Section -->
+    <div class="section-title">🎓 AI 顧問專欄：雙重額度架構設計美學</div>
+    <div class="card" style="margin-bottom: 30px; background: rgba(168, 85, 247, 0.05); border: 1px solid rgba(168, 85, 247, 0.25);">
+      <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 2rem;">👨‍🏫</span>
+        <div>
+          <h4 style="color: #fff; font-size: 1.1rem; font-weight: 600;">AI 顧問 / 導師的話</h4>
+          <p style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: 600;">架構師開講：為什麼我們要把額度拆分為「點」與「次」？</p>
+        </div>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">
+        各位同學與評審大家好，我是本專案的 AI 顧問。在 Falo POC 1.06 版本的設計中，我們特別引入了<strong>「AI 額度（點數）」</strong>與<strong>「發布額度（次數）」</strong>雙軌制。這不僅是為了讓專案審查時能清晰展現技術亮點，更是現代商業化 SaaS 軟體的標準架構美學：
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+        <div>
+          <h5 style="color: var(--accent-purple); font-size: 0.9rem; margin-bottom: 6px; font-weight: 600;">1. ⚡ AI 額度 (單位：點) — 算力消耗精算</h5>
+          <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            代表呼叫大型語言模型（LLM）的 GPU 算力成本。為了反映不同任務的真實運算開銷，我們設計了「差別計點制」：
+          </p>
+          <ul class="card-list" style="font-size: 0.78rem; margin-top: 8px;">
+            <li><strong>AI 智能版型推薦 (-1 點)</strong>：僅需輕量級多模態分析，快速分類，算力開銷最低。</li>
+            <li><strong>AI 行銷文案修飾 (-2 點)</strong>：需對現有文案進行語意推理與潤飾，屬於純文字生成任務。</li>
+            <li><strong>AI 影像視覺生成 (-5 點)</strong>：需執行完整的影像多模態 OCR 解析、生成全新標題、說明與促銷提醒，算力消耗最大。</li>
+          </ul>
+        </div>
+        <div>
+          <h5 style="color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 6px; font-weight: 600;">2. 🚀 發布額度 (單位：次) — 儲存與網絡資源維護</h5>
+          <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+            代表網頁實際寫入資料庫（Cloudflare KV）並部署到公網的成本。
+          </p>
+          <ul class="card-list" style="font-size: 0.78rem; margin-top: 8px;">
+            <li><strong>編輯預覽（無限制）</strong>：無論預覽幾次都不扣除任何點數，因為預覽只在本地記憶體編譯，不消耗雲端儲存空間。</li>
+            <li><strong>確認發布 (-1 次，上限 100 次)</strong>：網頁正式上傳至 Cloudflare KV，分配獨立短網址，這會佔用 KV 空間與寫入次數，因此獨立限制為 100 次。</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size: 0.82rem; color: #a855f7; font-weight: 600; margin-top: 15px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
+        💡 導師結語：這種雙軌制成功將「算力成本（AI 點數）」與「託管資源成本（發布次數）」分離，是極具實用價值的企業級雲端維運設計！
+      </p>
+    </div>
+
+    <!-- Section 5: AI Backup Section -->
+    <div class="card" style="margin-bottom: 30px; background: rgba(6, 182, 212, 0.05); border: 1px solid rgba(6, 182, 212, 0.25);">
+      <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 2rem;">💾</span>
+        <div>
+          <h4 style="color: #fff; font-size: 1.1rem; font-weight: 600;">AI 顧問專欄二：雙軌備份與還原機制 (SaaS 數據安全防呆)</h4>
+          <p style="font-size: 0.78rem; color: var(--accent-purple); font-weight: 600;">管理者與付費進階使用者權限策略</p>
+        </div>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">
+        為了解決雲端無伺服器 (Serverless) 架構的防呆、容災與本地存檔需求，Falo v1.10 引入了<strong>「雲端索引備份 JSON + 前端打包下載 ZIP」</strong>機制，並根據用戶角色進行了以下設計考量：
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+        <div>
+          <h5 style="color: var(--accent-purple); font-size: 0.9rem; margin-bottom: 6px; font-weight: 600;">1. 🛡️ 系統管理員 (Administrator) — 全局運維</h5>
+          <ul class="card-list" style="font-size: 0.78rem; margin-top: 8px;">
+            <li><strong>全局備份</strong>：管理員擁有最高權限，可直接將全站所有商家的作品 Metadata（包含標題、發布時間、裝置ID等文字索引）整合成一個 JSON 檔案下載存檔。</li>
+            <li><strong>一鍵重建</strong>：若遇到 KV 資料庫遭誤刪清空，管理員只需透過 <code>backup_manager.html</code> 匯入 JSON 索引檔，配合原圖即可自動在原有路徑重建網頁，確保已印製的實體 QR Code 絕不失效。</li>
+          </ul>
+        </div>
+        <div>
+          <h5 style="color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 6px; font-weight: 600;">2. 💎 付費進階使用者 (Premium User) — 商家存檔</h5>
+          <ul class="card-list" style="font-size: 0.78rem; margin-top: 8px;">
+            <li><strong>個人備份</strong>：作為付費加值功能，進階商家可下載屬於自己店鋪的網頁配置與文字索引檔。</li>
+            <li><strong>本地 ZIP 打包下載</strong>：商家將 JSON 匯入 <code>backup_manager.html</code>，勾選多個作品，前端會自動 fetch 雲端圖片，並直接在<strong>商家本地瀏覽器中利用 JSZip 打包成 ZIP</strong>下載。這極大地節省了伺服器 CPU 消耗，防止 Worker 超時。</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--accent-cyan); font-weight: 600; margin-top: 15px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
+        💡 導師結語：此設計完美展示了如何用最輕量的雲端結構，配合前端 CPU 運算資源，打造企業級 SaaS 的防呆容災架構！
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      Falo Quick Scan & Web Share POC 1.06 | Developer remarks: Falo x Force Cheng 2026/6/29 | Deployed on Cloudflare Edge
+    </footer>
+
+  </div>
+
+</body>
+</html>

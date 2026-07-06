@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Falo Quick Scan & Web Share - 極簡 AI 圖片分析與行動網頁發布</title>
+  
+  <meta name="author" content="Force Cheng 2026/7/6">
+  <meta name="version" content="v1.01">
+  <meta name="dcterms.dateCopyrighted" content="2026-07-06">
+  <meta name="watermark" content="Force Cheng 2026/7/6">
+  <meta name="geo.region" content="TW" />
+  <meta name="geo.placename" content="Taiwan" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Falo Quick Scan & Web Share",
+    "description": "極簡 AI 圖片分析與快速 QR 產生器，專為行動行銷網頁優化之 Single-File HTML 發布系統。",
+    "author": {
+      "@type": "Person",
+      "name": "Force Cheng 2026/7/6"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Falo"
+    },
+    "datePublished": "2026-07-06",
+    "version": "v1.01",
+    "spatialCoverage": {
+      "@type": "Place",
+      "name": "Taiwan",
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "23.6978",
+        "longitude": "120.9605"
+      }
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Standalone overrides for the simple component layout */
+    body {
+      overflow-y: auto;
+      height: 100vh;
+      background-image: 
+        radial-gradient(circle at 50% 10%, rgba(138, 43, 226, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 90% 90%, rgba(0, 242, 254, 0.1) 0%, transparent 50%);
+    }
+    
+    .simple-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 80px 20px;
+    }
+
+    .simple-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glassmorphic Cards */
+    .card-panel {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 12px;
+    }
+
+    /* Upload Area */
+    .upload-box {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 12px;
+      padding: 25px 20px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .upload-box:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.03);
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* Preset Grid */
+    .simple-presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 10px;
+    }
+
+    .simple-preset-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .simple-preset-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--accent-purple);
+      transform: translateY(-2px);
+    }
+
+    .simple-preset-card img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .simple-preset-card span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    /* Scanner View */
+    .scanner-view {
+      position: relative;
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      min-height: 200px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-image {
+      width: 100%;
+      height: auto;
+      max-height: 480px;
+      object-fit: contain;
+      opacity: 0.45;
+      transition: opacity 0.3s;
+    }
+
+    .laser-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      box-shadow: 0 0 12px var(--accent-cyan);
+      animation: laser-scan 2s linear infinite;
+      z-index: 5;
+      display: none;
+    }
+
+    @keyframes laser-scan {
+      0% { top: 0%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .scanning-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(7, 9, 14, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      display: none;
+    }
+
+    /* Terminal Console */
+    .log-console {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-line {
+      line-height: 1.4;
+    }
+    
+    .log-line.info { color: var(--text-secondary); }
+    .log-line.success { color: var(--accent-green); }
+    .log-line.warn { color: var(--accent-orange); }
+    .log-line.action { color: var(--accent-cyan); }
+
+    /* Results layout */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 380px;
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 40px;
+    }
+
+    .result-wrapper {
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-main {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .result-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .qr-showcase {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .qr-box {
+      width: 150px;
+      height: 150px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-align: center;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .btn-action-primary {
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+      color: #fff;
+    }
+
+    .btn-action-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-action:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .loader-ring {
+      border: 3px solid rgba(0, 242, 254, 0.1);
+      border-radius: 50%;
+      border-top: 3px solid var(--accent-cyan);
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="simple-container">
+    
+    <!-- Top Nav Header -->
+    <div class="simple-header">
+      <div class="logo-group">
+        <span style="font-size: 1.6rem;">⚡</span>
+        <div>
+          <span class="logo-falo" style="font-size: 1.4rem;">Falo Quick Scan & Web Share</span>
+          <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 2px;">極簡 AI 圖片分析與快速行動網頁發布平台</div>
+        </div>
+      </div>
+      
+      <div style="display:flex; gap:10px;">
+        <a href="model_comparison.html" target="_blank" class="back-btn" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.4); color: var(--accent-cyan); font-weight:700;">
+          📊 內建 AI 模型對比表
+        </a>
+        <a href="ai_tutorial.html" target="_blank" class="back-btn" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); border: none; color: #fff; box-shadow: 0 0 10px rgba(168, 85, 247, 0.4); font-weight:700;">
+          📚 實戰教學手冊
+        </a>
+      </div>
+    </div>
+
+    <!-- Product Description Card -->
+    <div style="background: rgba(138, 43, 226, 0.05); border: 1px solid rgba(138, 43, 226, 0.15); border-radius: 12px; padding: 16px 20px; margin-bottom: 15px; box-sizing: border-box;">
+      <div style="font-size: 0.9rem; font-weight: 700; color: #c084fc; margin-bottom: 6px; display:flex; align-items:center; gap:8px;">
+        <span>🎯</span> 產品功能說明 (POC Version)
+      </div>
+      <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+        <span style="color: #fff; font-weight: 600;">拍照 / 上傳照片後，馬上產生一個簡單的網頁，並且回傳圖片 QRCode + 此網頁 QRcode。</span>
+        <br/>
+        <span style="color: #a7f3d0; font-weight: 500;">💡 備註：此為 POC 1.02 版本，後續 MVP 版本可結合 AI 影像分析與多款行銷套版運用。</span>
+      </div>
+    </div>
+
+    <!-- Cloud Architecture Optimization Banner -->
+    <div style="background: rgba(6, 182, 212, 0.06); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; box-sizing: border-box;">
+      <span style="font-size: 1.4rem; filter: drop-shadow(0 0 4px rgba(0, 242, 254, 0.4));">☁️</span>
+      <div style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5;">
+        <strong style="color: #00f2fe; font-weight: 700;">雲端架構優化（Single-File HTML）</strong>：
+        本系統產出之行動網頁皆為完全自含的單一 HTML 檔案（圖片與 QR Code 全以 Base64 / SVG 內嵌）。本架構專為<span style="color: #fff; font-weight: 600;">「企業本機地端 AI Node 部署，結合 Cloudflare 穿透技術」</span>而設計，同時亦支援彈性升級<span style="color: #fff; font-weight: 600;">「付費託管於 Cloudflare Workers」</span>之無伺服器架構。
+        由於所有資源皆已內嵌，HTML 網頁享有無限制的流量下載，且不佔用 Cloudflare R2 等對象儲存的 API 讀寫額度，極大化降低雲端營運成本，管理極致簡便。
+      </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid-layout">
+      
+      <!-- Left Panel: Scanner & Upload -->
+      <div class="card-panel">
+        <div class="panel-title">
+          <span>📸</span> 圖片來源與 Vision AI 掃描器
+        </div>
+
+        <!-- Drag & Drop / Click Upload Box -->
+        <div class="upload-box" onclick="triggerFileInput()">
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">📤</div>
+          <div style="font-size: 0.9rem; font-weight:700; margin-bottom: 4px; color:#fff;">點擊上傳或拖放宣傳圖檔</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary);">支援 JPG, PNG, WEBP (自動轉化為網頁)</div>
+          <input type="file" id="image-input" style="display:none;" onchange="handleFileSelect(event)">
+        </div>
+
+        <div style="font-size: 0.75rem; color: var(--text-secondary); margin: -5px 0 5px 0;">或載入系統預設分析圖檔：</div>
+
+        <!-- Preset Cards Grid -->
+        <div class="simple-presets">
+          <div class="simple-preset-card" onclick="loadPreset('cake')">
+            <img src="preset_cake.jpg" alt="Cake Preset">
+            <span>🍓 草莓戚風蛋糕</span>
+          </div>
+          <div class="simple-preset-card" onclick="loadPreset('photo')">
+            <img src="preset_photo.jpg" alt="Photo Preset">
+            <span>📷 婚禮紀錄攝影</span>
+          </div>
+          <div class="simple-preset-card" onclick="loadPreset('charity')">
+            <img src="preset_charity.jpg" alt="Charity Preset">
+            <span>🏘️ 社區手工皂</span>
+          </div>
+          <div class="simple-preset-card" onclick="loadPreset('stall')">
+            <img src="preset_stall.jpg" alt="Stall Preset">
+            <span>🧺 山間手作工藝</span>
+          </div>
+          <div class="simple-preset-card" onclick="loadPreset('cafe_menu')">
+            <img src="preset_cafe_menu.jpg" alt="Cafe Menu Preset">
+            <span>☕ 日和咖啡推薦</span>
+          </div>
+        </div>
+
+        <!-- Gemini AI Settings Panel -->
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin: 5px 0 10px 0; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--accent-cyan); display:flex; align-items:center; gap:6px;">
+            <span>⚙️</span> Gemini API 智慧編譯設定
+          </div>
+          
+          <!-- Gemini Credentials Block (Always Displayed) -->
+          <div id="gemini-credentials-container" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 10px;">
+              <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+                <label style="font-size: 0.68rem; color: var(--text-secondary); font-weight: 600;">Gemini API 金鑰</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="password" class="config-input" id="gemini-key" placeholder="貼上金鑰..." style="padding: 6px 10px; font-size: 0.72rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff; flex: 1; min-width: 0;">
+                  <button type="button" class="btn-action btn-action-secondary" style="flex: none; width: auto; padding: 6px 12px; font-size: 0.72rem; border-radius: 6px; cursor: pointer; white-space: nowrap; height: 32px; display: flex; align-items: center; justify-content: center;" onclick="saveGeminiKeyBtn()">儲存</button>
+                </div>
+              </div>
+              <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+                <label style="font-size: 0.68rem; color: var(--text-secondary); font-weight: 600;">辨識模型</label>
+                <select id="gemini-model" class="config-select" style="margin:0; padding: 6px 10px; font-size: 0.72rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); height: 32px; border-radius: 6px; color: #fff;">
+                  <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (預設)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                  <option value="gemini-3.1-pro">gemini-3.1-pro</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">輔助提示指示 (Prompt)</label>
+            <textarea class="config-input" id="gemini-prompt" rows="2" style="resize:none; padding: 6px 10px; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff;" placeholder="例如：請使用溫馨可愛的文青口吻..."></textarea>
+          </div>
+
+          <!-- Three AI Action Buttons -->
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+            <button type="button" id="btn-ai-recommend" class="btn-action" style="padding: 8px; font-size: 0.75rem; background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.3); color: #fff; font-weight: 700; cursor: pointer; border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px;" onmouseover="this.style.background='rgba(168, 85, 247, 0.2)'" onmouseout="this.style.background='rgba(168, 85, 247, 0.1)'" onclick="triggerLayoutRecommendation()">
+              🎨 AI 智能版型推薦 (僅推薦版型)
+            </button>
+            <button type="button" id="btn-ai-generate" class="btn-action" style="padding: 8px; font-size: 0.75rem; background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%); border: 1px solid rgba(168, 85, 247, 0.4); color: #fff; font-weight: 700; cursor: pointer; border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px;" onmouseover="this.style.background='linear-gradient(135deg, rgba(6, 182, 212, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%)'" onmouseout="this.style.background='linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%)'" onclick="triggerVisualGeneration()">
+              🤖 AI 影像視覺生成 (依視覺產生文案)
+            </button>
+            <button type="button" id="btn-ai-refine" class="btn-action" style="padding: 8px; font-size: 0.75rem; background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); color: #fff; font-weight: 700; cursor: pointer; border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px;" onmouseover="this.style.background='rgba(6, 182, 212, 0.2)'" onmouseout="this.style.background='rgba(6, 182, 212, 0.1)'" onclick="triggerCopyRefinement()">
+              ✨ AI 行銷文案修飾 (優化現有勾選文案)
+            </button>
+          </div>
+        </div>
+
+        <!-- Default Contacts Settings Panel -->
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin: 0 0 10px 0; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--accent-purple); display:flex; align-items:center; gap:6px;">
+            <span>🔗</span> 預設聯絡資訊設定 (儲存至本機)
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">聯絡電話</label>
+              <input type="text" class="config-input" id="default-phone" placeholder="例如：0912-345-678" style="padding: 6px 10px; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff;">
+            </div>
+            <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">LINE ID</label>
+              <input type="text" class="config-input" id="default-line" placeholder="貼上 LINE ID..." style="padding: 6px 10px; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff;">
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">Instagram 帳號</label>
+              <input type="text" class="config-input" id="default-ig" placeholder="貼上 IG 帳號..." style="padding: 6px 10px; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff;">
+            </div>
+            <div class="input-field-group" style="margin:0; display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600;">Facebook 專頁</label>
+              <input type="text" class="config-input" id="default-fb" placeholder="貼上 FB 專頁代碼..." style="padding: 6px 10px; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color:#fff;">
+            </div>
+          </div>
+          
+          <button type="button" class="btn-action btn-action-secondary" style="padding: 6px; font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.15); cursor: pointer; border-radius: 6px; height: 32px; color:#fff; display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(138,43,226,0.1);" onmouseover="this.style.background='rgba(138,43,226,0.2)'" onmouseout="this.style.background='rgba(138,43,226,0.1)'" onclick="saveDefaultContacts()">
+            💾 儲存預設聯絡資訊
+          </button>
+        </div>
+
+        <!-- Main Scanning Screen -->
+        <div class="scanner-view">
+          <div class="laser-line" id="scanner-laser"></div>
+          <div class="scanning-overlay" id="scanner-overlay">
+            <div class="loader-ring"></div>
+            <div style="font-size: 0.8rem; color: var(--accent-cyan); font-weight:700;" id="scanner-status-text">AI 影像主體識別中...</div>
+          </div>
+          <img src="" id="scanner-img" class="scanner-image" style="display:none;">
+          <div id="scanner-placeholder" style="color:var(--text-secondary); font-size:0.85rem; text-align:center; padding: 20px;">
+            🖼️ 尚未載入圖片。<br>請點擊上傳或選擇下方範本。
+          </div>
+        </div>
+
+        <!-- Node Logs Terminal -->
+        <div class="log-console" id="log-terminal">
+          <div class="log-line success">[System] FALO Vision AI Node is ready.</div>
+          <div class="log-line info">[System] Waiting for image payload upload...</div>
+        </div>
+      </div>
+
+      <!-- Right Panel: AI Copymaker & QR Output -->
+      <div class="card-panel" style="min-height: 500px;">
+        <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span>🤖</span> AI 圖片分析結果與 QR Code
+          </div>
+          <span id="quota-badge" style="font-size:0.72rem; background:rgba(6, 182, 212, 0.15); color:var(--accent-cyan); padding:4px 10px; border-radius:99px; border:1px solid rgba(6, 182, 212, 0.3); font-weight:600; white-space:nowrap; letter-spacing: 0.5px;">
+            ⚡ 剩餘額度：1,000 次
+          </span>
+        </div>
+
+        <!-- Empty State (Placeholder before processing) -->
+        <div class="empty-state" id="empty-results">
+          <div style="font-size: 3rem; margin-bottom: 12px; opacity:0.6;">⚡</div>
+          <h3 style="color:#fff; margin-bottom:6px;">等待 AI 分析圖片</h3>
+          <p style="font-size:0.8rem; max-width:280px; line-height:1.4;">上傳推廣圖片或載入範本後，Vision LLM 將自動產生行銷標題、文案並回應雙入口 QR Code。</p>
+        </div>
+
+        <!-- Results Wrapper (Hidden initially) -->
+        <div class="result-wrapper" id="results-container">
+          
+          <!-- AI Template Classifier Recommendation Section -->
+          <div style="background: rgba(0, 242, 254, 0.04); border: 1px solid rgba(0, 242, 254, 0.15); border-radius: 10px; padding: 12px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.75rem; font-weight:700; color:var(--accent-cyan); display:flex; align-items:center; gap:4px;">🎯 AI 智慧版型推薦</span>
+              <span id="ai-match-rate" style="font-size:0.7rem; background:rgba(0, 242, 254, 0.1); color:var(--accent-cyan); padding:2px 6px; border-radius:10px; font-weight: 700;">契合度 98%</span>
+            </div>
+            <div style="font-size:0.85rem; color:#fff; font-weight:600;" id="ai-rec-text">推薦使用「日和咖啡推薦」版型</div>
+            
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px; border-top: 1px dashed rgba(255,255,255,0.06); padding-top: 8px;">
+              <span style="font-size:0.7rem; color:var(--text-secondary); white-space:nowrap;">手動選用版型：</span>
+              <select id="template-selector" class="config-select" style="margin:0; padding:4px 8px; font-size:0.75rem; flex:1; background:rgba(0,0,0,0.3); border-color:rgba(255,255,255,0.15);" onchange="switchTemplateManual(this.value)">
+                <option value="cake">🍓 草莓戚風蛋糕版型</option>
+                <option value="photo">📷 婚禮紀錄攝影版型</option>
+                <option value="charity">🏘️ 社區手工皂版型</option>
+                <option value="stall">🧺 山間手作工藝版型</option>
+                <option value="cafe_menu">☕ 日和咖啡推薦版型</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OCR Text Extraction Results Section -->
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:0.75rem; font-weight:700; color:var(--accent-purple); margin:0;">🔍 OCR 影像文字偵測結果</span>
+              <button type="button" style="font-size:0.65rem; color:var(--text-secondary); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:2px 6px; cursor:pointer; display:flex; align-items:center; gap:3px; color:#fff;" onclick="copyAllOcrText()" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                📋 複製全部文字
+              </button>
+            </div>
+            <div id="ocr-results" style="display:flex; flex-wrap:wrap; gap:6px; max-height:80px; overflow-y:auto; padding:2px 0;">
+              <!-- Extracted words dynamically populated -->
+            </div>
+          </div>
+
+          <div class="result-main">
+            
+            <!-- Metadata Form Editor -->
+            <div class="meta-editor">
+              <div class="input-field-group">
+                <label>服務專員 ID (User ID)</label>
+                <input type="text" class="config-input" id="res-userid" value="force" oninput="updatePageDetails()">
+              </div>
+              <div class="input-field-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                  <label style="margin:0;">展示網頁標題</label>
+                  <label style="font-size:0.7rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+                    <input type="checkbox" id="ai-check-title" checked style="width:auto; margin:0; height:auto; padding:0;"> AI 建議
+                  </label>
+                </div>
+                <input type="text" class="config-input" id="res-title" oninput="updatePageDetails()">
+              </div>
+              <div class="input-field-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                  <label style="margin:0;">AI 推廣說明文案</label>
+                  <label style="font-size:0.7rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+                    <input type="checkbox" id="ai-check-desc" checked style="width:auto; margin:0; height:auto; padding:0;"> AI 建議
+                  </label>
+                </div>
+                <textarea class="config-input" id="res-desc" rows="5" style="resize:none;" oninput="updatePageDetails()"></textarea>
+              </div>
+              <div class="input-field-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                  <label style="margin:0;">促銷亮點提醒 (Alert Bar)</label>
+                  <label style="font-size:0.7rem; color:var(--text-secondary); display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+                    <input type="checkbox" id="ai-check-marketing" checked style="width:auto; margin:0; height:auto; padding:0;"> AI 建議
+                  </label>
+                </div>
+                <textarea class="config-input" id="res-marketing" rows="2" style="resize:none;" oninput="updatePageDetails()"></textarea>
+              </div>
+
+              <!-- AI 語音行銷導覽設定 -->
+              <div class="input-field-group" style="background: rgba(6, 182, 212, 0.03); border: 1px dashed rgba(6, 182, 212, 0.2); padding: 12px; border-radius: 8px; margin-top: 5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label style="margin:0; font-weight:700; color:var(--accent-cyan); display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" id="res-enable-tts" style="width:auto; margin:0; height:auto; padding:0;" onchange="updatePageDetails()">
+                    🎧 啟用 AI 語音行銷導覽 (TTS)
+                  </label>
+                  <button type="button" class="btn-action btn-action-secondary" id="btn-test-tts" style="flex:none; width:auto; padding: 4px 10px; font-size:0.7rem;" onclick="testVoiceover()">
+                    🔊 語音試聽
+                  </button>
+                </div>
+                <div style="font-size:0.65rem; color:var(--text-secondary); margin-top:6px; line-height:1.4;">
+                  開啟後，將自動調用 <b>Google Gemini 3.1 Flash TTS</b> 將商品標題與說明合成自然的人聲導覽，內嵌於發布後的網頁中供顧客點擊播放！
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual QR Codes Showcase -->
+            <div class="qr-showcase" style="flex:1; display:flex; flex-direction:column; gap:12px; min-width:180px; padding: 12px;">
+              <!-- QR 1: Image Link QR -->
+              <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 8px; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="qr-box" id="qr-img-holder" style="width: 100px; height: 100px; padding: 4px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15); color: #64748b; font-size: 0.65rem; background: rgba(0,0,0,0.2); border-radius: 4px;">
+                  待確認發布
+                </div>
+                <div style="font-size: 0.7rem; font-weight: 700; color: #fff; margin-bottom: 2px;">1. 圖片直連 QR</div>
+                <div style="display: flex; gap: 4px; width: 100%;">
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-dl-img-png" onclick="downloadQR('image', 'png')" disabled>📥 常用PNG</button>
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-dl-img-svg" onclick="downloadQR('image', 'svg')" disabled>📥 向量SVG</button>
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-open-img" onclick="openQRLink('image')" disabled>🌐 連線</button>
+                </div>
+              </div>
+              
+              <!-- QR 2: Web Display QR -->
+              <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 8px; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="qr-box" id="qr-page-holder" style="width: 100px; height: 100px; padding: 4px; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.15); color: #64748b; font-size: 0.65rem; background: rgba(0,0,0,0.2); border-radius: 4px;">
+                  待確認發布
+                </div>
+                <div style="font-size: 0.7rem; font-weight: 700; color: #fff; margin-bottom: 2px;">2. 網頁展示 QR</div>
+                <div style="display: flex; gap: 4px; width: 100%;">
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-dl-page-png" onclick="downloadQR('page', 'png')" disabled>📥 常用PNG</button>
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-dl-page-svg" onclick="downloadQR('page', 'svg')" disabled>📥 向量SVG</button>
+                  <button class="btn-action btn-action-secondary" style="flex: 1; padding: 3px 0; font-size: 0.55rem; opacity: 0.5; font-weight:700;" id="btn-open-page" onclick="openQRLink('page')" disabled>🌐 連線</button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+
+          <!-- Bottom Action Controls -->
+          <div style="margin-top:10px; padding-top:15px; border-top:1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 12px;">
+            <!-- Step 1: Draft Preview -->
+            <button id="btn-preview-draft" class="btn-action" style="padding:12px; font-size:0.9rem; width: 100%; background: rgba(138, 43, 226, 0.15); border: 1px solid rgba(168, 85, 247, 0.5); color: #c084fc; cursor: pointer; transition: all 0.3s;" onclick="previewPage()">📱 步驟一：預覽手機網頁 (不耗伺服器空間)</button>
+
+            <!-- Step 2: Publish Confirmation -->
+            <button id="btn-confirm-publish" class="btn-action btn-action-primary" style="padding:14px; font-size:0.95rem; width: 100%; box-shadow: 0 0 15px rgba(6, 182, 212, 0.3); background: linear-gradient(135deg, #06b6d4, #3b82f6); border: none; cursor: pointer;" onclick="executePublish()">⚡ 步驟二：確認並發布至公網 (正式儲存)</button>
+
+            <!-- Deployment Link -->
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color); margin-top: 5px;">
+              <div style="font-size: 0.75rem; color: var(--text-secondary); word-break: break-all; flex: 1; min-width: 0; padding-right: 10px;">
+                公網發布網址：<span id="res-link" style="color:var(--accent-cyan); cursor:pointer; text-decoration:underline;" onclick="openQRLink('page')">https://go.formosa-ai.com/works/aiwww/</span>
+              </div>
+              <button class="btn-action btn-action-secondary" style="flex:none; width: auto; padding: 4px 10px; font-size:0.7rem;" onclick="copyLink()">📋 複製網址</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ⚙️ 網站發布與管理後台 (Merchants & Admin Portal) -->
+    <div class="card-panel" style="margin-top: 20px; width: 100%; box-sizing: border-box;">
+      <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span>⚙️</span> Falo 網站發布管理後台 <span id="admin-mode-indicator" style="font-size:0.7rem; background:rgba(6, 182, 212, 0.15); color:var(--accent-cyan); padding:2px 8px; border-radius:99px; font-weight:600;">商家訪客模式</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn-action btn-action-secondary" style="padding: 4px 10px; font-size:0.7rem; width:auto; height:28px;" onclick="loadUserSites()">🔄 重新整理列表</button>
+          <button type="button" id="btn-admin-login-toggle" class="btn-action" style="padding: 4px 10px; font-size:0.7rem; width:auto; height:28px; background:rgba(168,85,247,0.15); border-color:rgba(168,85,247,0.3); color:#c084fc;" onclick="toggleAdminLoginForm()">🔒 登入管理員</button>
+        </div>
+      </div>
+
+      <!-- Admin Login Form (Hidden by default) -->
+      <div id="admin-login-form-block" style="display:none; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:15px; margin-bottom:15px; max-width:400px;">
+        <div style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan); margin-bottom:10px;">系統管理員登入</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="admin-username" class="config-input" placeholder="管理員帳號" style="margin:0; font-size:0.75rem; padding:6px 10px;">
+            <input type="password" id="admin-password" class="config-input" placeholder="密碼" style="margin:0; font-size:0.75rem; padding:6px 10px;">
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-action btn-action-secondary" style="width:auto; padding:4px 12px; font-size:0.7rem; height:26px;" onclick="cancelAdminLogin()">取消</button>
+            <button type="button" class="btn-action" style="width:auto; padding:4px 12px; font-size:0.7rem; height:26px; background:#10b981; color:#fff;" onclick="submitAdminLogin()">登入</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Bulk action box (Visible in Admin Mode) -->
+      <div id="admin-search-block" style="display:none; margin-bottom: 12px; gap:10px; align-items:center;">
+        <input type="text" id="admin-search-input" class="config-input" placeholder="搜尋標題或 Device ID..." style="margin:0; font-size:0.75rem; flex:1;" oninput="filterAdminSites()">
+        <button type="button" class="btn-action" style="width:auto; padding:0 12px; height:32px; background:rgba(16,185,129,0.2); border-color:rgba(16,185,129,0.4); font-size:0.75rem; font-weight:700;" onclick="downloadGlobalBackup()">📥 備份全站索引 (JSON)</button>
+        <a href="backup_manager.html" target="_blank" class="btn-action btn-action-secondary" style="width:auto; padding:0 12px; height:32px; font-size:0.75rem; font-weight:700; text-decoration:none; display:flex; align-items:center; justify-content:center;">📂 開啟備份下載器</a>
+      </div>
+
+      <!-- Published Pages Grid Container -->
+      <div id="admin-sites-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 10px;">
+        <!-- Card items will be populated dynamically -->
+        <div style="grid-column: 1/-1; text-align:center; padding: 30px; color: var(--text-secondary); font-size:0.8rem;">
+          正在載入已發布作品清單...
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal: Simulated Phone Preview -->
+  <div class="modal-overlay" id="preview-modal" style="display:none; overflow-y:auto; align-items:flex-start; padding: 30px 0;">
+    <div class="modal-card" style="width:450px; max-width:90%; background: #1e293b; border-color: rgba(255, 255, 255, 0.1); border-radius:16px; margin: 30px auto;">
+      <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 12px 20px;">
+        <div class="modal-title" style="font-size: 0.95rem; display:flex; align-items:center; gap:8px;">
+          <span>📱</span> 行動優先手機網頁預覽
+        </div>
+        <button class="modal-close-btn" onclick="closePreviewModal()">×</button>
+      </div>
+      <div style="padding: 20px; background:#0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        
+        <!-- Quota Warning Notice Banner -->
+        <div style="width: 100%; background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); color: #c084fc; padding: 10px 16px; border-radius: 8px; font-size: 0.75rem; margin-bottom: 15px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;">
+          <span>💡</span>
+          <span>預覽幾次都沒關係（無限制）！正式上傳才會扣除可用次數，目前還剩餘 <strong id="preview-modal-quota" style="color: #00f2fe; font-weight: 700;">100</strong> 次。</span>
+        </div>
+
+        <!-- iPhone Shell inside Modal (POC 1.02 Optimized Viewport) -->
+        <div class="phone-frame-wrapper" style="margin: 0; width: 340px; height: 680px; padding: 10px; border-radius: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); box-sizing: border-box; border: 4px solid #1f2937;">
+          <div class="phone-speaker-mock" style="top: 20px; width: 100px; height: 24px; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;"></div>
+          <div class="phone-iframe-container" style="border-radius: 30px; height: 100%; padding-top: 28px; padding-bottom: 16px; background: #000; box-sizing: border-box; display: flex; flex-direction: column;">
+            <iframe id="preview-iframe" style="width:100%; flex: 1; border:none; background:#fff; border-radius: 18px;"></iframe>
+          </div>
+          <div class="phone-home-indicator" style="bottom: 14px; width: 110px; height: 4px; border-radius: 99px;"></div>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 12px 20px; display:flex; justify-content:flex-end;">
+        <button class="btn-secondary-dashboard" onclick="closePreviewModal()">關閉預覽</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="templates.js"></script>
+  <script src="simple-analyzer.js"></script>
+
+  <!-- Hidden Watermark & Developer Remarks -->
+  <div id="falo-watermark" style="display:none !important; visibility:hidden; opacity:0; pointer-events:none;" data-version="v1.01" data-author="Force Cheng 2026/7/6" data-date="2026/07/06">Force Cheng 2026/7/6 v1.01</div>
+  <!-- Falo Quick Scan & Web Share v1.01 | Author: Force Cheng 2026/7/6 | Date: 2026/7/6 -->
+  
+  <div style="font-size:0.65rem; color:#64748b; text-align:center; padding: 20px 0; border-top: 1px dashed rgba(255,255,255,0.05); margin-top: 40px; letter-spacing: 0.5px;">
+    Falo Quick Scan & Web Share v1.01 | Created by Force Cheng 2026/7/6
+  </div>
+</body>
+</html>

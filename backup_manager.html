@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Falo AI 備份與批次還原下載小工具 (v1.0)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --accent-purple: #a855f7;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #c084fc, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Drag & Drop Zone */
+    .dropzone {
+      background: rgba(17, 24, 39, 0.4);
+      border: 2px dashed rgba(6, 182, 212, 0.3);
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      margin-bottom: 25px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.05);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+    }
+
+    .dropzone-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .dropzone-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .dropzone-subtext {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Main Dashboard Box */
+    .dashboard-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      display: none; /* Hidden until JSON loaded */
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    /* Table styles */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      color: #d1d5db;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Buttons */
+    .btn-action {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: #fff;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* Progress bar */
+    .progress-container {
+      display: none;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+      border-radius: 99px;
+      transition: width 0.1s ease;
+    }
+
+    input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--accent-cyan);
+      width: 15px;
+      height: 15px;
+    }
+
+    .tag-badge {
+      font-size: 0.72rem;
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-family: monospace;
+    }
+
+    /* Back link */
+    .back-nav {
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+
+    .back-nav:hover {
+      color: var(--accent-cyan);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <a href="index.html" class="back-nav">🔙 返回 Falo 主控制台</a>
+
+    <header>
+      <div class="logo">Falo Backup & Restore Tool</div>
+      <div class="subtitle">單一檔案 HTML 備份解析與本地圖片 ZIP 批次打包下載工具</div>
+    </header>
+
+    <!-- Upload Drag & Drop Zone -->
+    <div class="dropzone" id="dropzone" onclick="triggerFileSelect()">
+      <div class="dropzone-icon">📤</div>
+      <div class="dropzone-text">拖放 falo_global_backup.json 檔案至此，或點擊選擇上傳</div>
+      <div class="dropzone-subtext">支援本系統產出之全站或個人文字索引備份檔 (JSON 格式)</div>
+      <input type="file" id="file-input" style="display:none;" accept=".json" onchange="handleFileSelect(event)">
+    </div>
+
+    <!-- Progress Status Block -->
+    <div class="progress-container" id="progress-container">
+      <div class="progress-text" id="progress-text">正在下載資源中... (0/0)</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Table & Management view -->
+    <div class="dashboard-card" id="dashboard-card">
+      <div class="card-header">
+        <div class="card-title">📦 已載入備份索引內容</div>
+        <div style="font-size: 0.8rem; color: var(--text-secondary);" id="backup-meta-info">備份時間: -</div>
+      </div>
+
+      <div class="action-row">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="select-all" onclick="toggleSelectAll(this.checked)">
+          <label for="select-all" style="font-size:0.85rem; color:#fff; font-weight:600; cursor:pointer;">全選所有項目</label>
+        </div>
+        <button type="button" class="btn-action" id="btn-batch-dl" onclick="batchDownloadImages()">
+          📥 批次打包下載選取圖片 (ZIP)
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 5%; text-align:center;">選擇</th>
+              <th style="width: 25%;">網頁標題</th>
+              <th style="width: 30%;">發布時間 / 裝置 ID</th>
+              <th style="width: 25%;">二進位圖片 Key</th>
+              <th style="width: 15%; text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="files-table-body">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Include JSZip client-side compression library from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <script>
+    let loadedFilesList = [];
+
+    function triggerFileSelect() {
+      document.getElementById('file-input').click();
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        processJsonFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handleFileSelect(e) {
+      if (e.target.files.length > 0) {
+        processJsonFile(e.target.files[0]);
+      }
+    }
+
+    function processJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && Array.isArray(data)) {
+            // Support array format directly
+            loadedFilesList = data;
+            renderFilesTable(data, new Date().getTime());
+          } else if (data && Array.isArray(data.files)) {
+            // Support object with files array
+            loadedFilesList = data.files;
+            renderFilesTable(data.files, data.backupTimestamp || new Date().getTime());
+          } else {
+            alert('JSON 格式不符！請上傳 Falo 專用備份索引檔案。');
+          }
+        } catch (err) {
+          alert('解析 JSON 失敗，請確認檔案格式是否正確。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderFilesTable(files, timestamp) {
+      document.getElementById('dashboard-card').style.display = 'block';
+      const metaInfo = document.getElementById('backup-meta-info');
+      metaInfo.innerText = `備份檔案包含項目數: ${files.length} | 匯入時間: ${new Date(timestamp).toLocaleString()}`;
+
+      const tbody = document.getElementById('files-table-body');
+      tbody.innerHTML = '';
+
+      files.forEach((f, idx) => {
+        const dateStr = new Date(f.createdAt).toLocaleString();
+        const tr = document.createElement('tr');
+        
+        // Swap suffix of html key to get jpg key for direct download
+        const imgKey = f.key ? f.key.replace('.html', '.jpg') : '';
+        const imgUrl = window.location.origin + '/' + imgKey;
+        const pageUrl = window.location.origin + f.url;
+
+        tr.innerHTML = `
+          <td style="text-align:center;">
+            <input type="checkbox" class="site-checkbox" data-idx="${idx}">
+          </td>
+          <td>
+            <div style="font-weight:600; color:#fff;">${f.title}</div>
+          </td>
+          <td>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">${dateStr}</div>
+            <div style="margin-top:2px;"><span class="tag-badge">ID: ${f.deviceId || 'unknown'}</span></div>
+          </td>
+          <td style="font-family:monospace; font-size:0.72rem; word-break:break-all; color:var(--text-secondary);">
+            ${imgKey}
+          </td>
+          <td style="text-align:center;">
+            <a href="${pageUrl}" target="_blank" style="color:var(--accent-cyan); text-decoration:none; font-size:0.78rem; font-weight:600;">👁️ 查看網頁</a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Reset Select All state
+      document.getElementById('select-all').checked = false;
+    }
+
+    function toggleSelectAll(checked) {
+      const checkboxes = document.querySelectorAll('.site-checkbox');
+      checkboxes.forEach(cb => cb.checked = checked);
+    }
+
+    function batchDownloadImages() {
+      const checkedBoxes = document.querySelectorAll('.site-checkbox:checked');
+      if (checkedBoxes.length === 0) {
+        alert('請先勾選您想要打包下載圖片的項目！');
+        return;
+      }
+
+      const zip = new JSZip();
+      const filesToDownload = [];
+      checkedBoxes.forEach(cb => {
+        const idx = parseInt(cb.getAttribute('data-idx'), 10);
+        filesToDownload.push(loadedFilesList[idx]);
+      });
+
+      const total = filesToDownload.length;
+      let completed = 0;
+
+      // Show Progress bar
+      const progressContainer = document.getElementById('progress-container');
+      const progressText = document.getElementById('progress-text');
+      const progressFill = document.getElementById('progress-fill');
+      progressContainer.style.display = 'block';
+      document.getElementById('btn-batch-dl').disabled = true;
+
+      function updateProgress(stepText, pct) {
+        progressText.innerText = stepText;
+        progressFill.style.width = pct + '%';
+      }
+
+      updateProgress(`準備開始下載... (0/${total})`, 0);
+
+      // Recursive runner to fetch all images concurrently/sequentially
+      const fetchPromises = filesToDownload.map((f, i) => {
+        const imgKey = f.key.replace('.html', '.jpg');
+        const imgUrl = window.location.origin + '/' + imgKey;
+        
+        return fetch(imgUrl)
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP status ${res.status}`);
+            return res.blob();
+          })
+          .then(blob => {
+            // Extract basename
+            const filename = imgKey.split('/').pop();
+            zip.file(filename, blob);
+            completed++;
+            const pct = Math.round((completed / total) * 80); // Fetch represents up to 80% progress
+            updateProgress(`正在下載圖片資源... (${completed}/${total})`, pct);
+          })
+          .catch(err => {
+            console.error(`Failed to download ${imgUrl}:`, err);
+            // Append a text error file into the zip so user knows it failed
+            const filename = imgKey.split('/').pop() + '_error.txt';
+            zip.file(filename, `Failed to download original image asset. Error: ${err.message}`);
+            completed++;
+            const pct = Math.round((completed / total) * 80);
+            updateProgress(`部分圖片下載失敗... (${completed}/${total})`, pct);
+          });
+      });
+
+      Promise.all(fetchPromises)
+        .then(() => {
+          updateProgress('正在進行本地端打包壓縮中，請稍候...', 90);
+          return zip.generateAsync({ type: 'blob' });
+        })
+        .then(content => {
+          updateProgress('打包壓縮完成，啟動瀏覽器下載！', 100);
+          
+          const zipName = `falo_images_backup_${new Date().getTime()}.zip`;
+          const url = URL.createObjectURL(content);
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', zipName);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          
+          // Reset progress container
+          setTimeout(() => {
+            progressContainer.style.display = 'none';
+            document.getElementById('btn-batch-dl').disabled = false;
+          }, 3000);
+        })
+        .catch(err => {
+          alert('打包壓縮失敗: ' + err.message);
+          progressContainer.style.display = 'none';
+          document.getElementById('btn-batch-dl').disabled = false;
+        });
+    }
+  </script>
+
+</body>
+</html>

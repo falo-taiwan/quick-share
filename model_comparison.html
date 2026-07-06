@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudflare Workers AI 模型規格與費用對比表 - Falo Quick Page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --accent-purple: #a855f7;
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --shadow-glow: 0 0 20px rgba(168, 85, 247, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 30px;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Comparison Table Card */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow-x: auto;
+    }
+
+    .table-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 4px solid var(--accent-cyan);
+      padding-left: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: rgba(255,255,255,0.03);
+      color: var(--accent-cyan);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255,255,255,0.01);
+      color: #fff;
+    }
+
+    .model-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+
+    .badge-free {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #4ade80;
+    }
+
+    .badge-paid {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: #facc15;
+    }
+
+    .alert-banner {
+      background: rgba(6, 182, 212, 0.06);
+      border: 1px solid rgba(6, 182, 212, 0.15);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 30px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .alert-banner b {
+      color: var(--accent-cyan);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div style="display:flex; gap:10px;">
+      <a href="index.html" class="back-btn">↩️ 返回 FALO 控制台</a>
+      <a href="ai_tutorial.html" target="_blank" class="back-btn" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">📚 實戰教學手冊</a>
+    </div>
+
+    <header>
+      <div class="logo">Workers AI Model Catalog</div>
+      <div class="subtitle">Cloudflare 內建 Workers AI 語言、視覺與多模態模型規格與費用對比指南</div>
+    </header>
+
+    <div class="alert-banner">
+      💡 <b>雙重免費額度提示</b>：Cloudflare 每天向所有付費與免費帳戶贈送 <b>10,000 Neurons</b> 免費 GPU 算力。只要您的日常使用量不超過 10,000 Neurons，調用下表中列出的模型（包含需要付費訂閱的旗艦模型）<b>皆完全免費</b>！若超出 10,000 Neurons，額外使用的部分將以極其低廉的 <b>$0.011 / 1,000 Neurons</b> 進行計費。
+    </div>
+
+    <!-- 1. Text Models Table -->
+    <div class="table-card">
+      <div class="table-title">📝 內建 AI 語言模型 (文案修飾 / 邏輯推理)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>模型名稱</th>
+            <th>授權與等級</th>
+            <th>輸入計費 / 1K Token 消耗</th>
+            <th>輸出計費 / 1K Token 消耗</th>
+            <th>單次生成消耗 (估算)</th>
+            <th>主要優勢與適合場景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="model-badge">Llama 3 8B</span><br><small style="color:var(--text-muted);">@cf/meta/llama-3-8b-instruct</small></td>
+            <td><span class="model-badge badge-free">免費/無須條款</span></td>
+            <td>$0.28 / 1M<br>(~25.6 Neurons)</td>
+            <td>$0.83 / 1M<br>(~75.1 Neurons)</td>
+            <td>~43 Neurons<br><small style="color:var(--text-muted);">每天免費跑 230 次</small></td>
+            <td>Meta 經典輕量模型，速度極快，適合進行簡單快速的字句修飾。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Llama 3.1 8B</span><br><small style="color:var(--text-muted);">@cf/meta/llama-3.1-8b-instruct-fp8</small></td>
+            <td><span class="model-badge badge-free">免費/無須條款</span></td>
+            <td>$0.28 / 1M<br>(~25.6 Neurons)</td>
+            <td>$0.83 / 1M<br>(~75.1 Neurons)</td>
+            <td>~43 Neurons<br><small style="color:var(--text-muted);">每天免費跑 230 次</small></td>
+            <td>Llama 3 的升級優化版，支援長上下文，基礎邏輯更穩定。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Gemma 4 26B</span><br><small style="color:var(--text-muted);">@cf/google/gemma-4-26b-a4b-it</small></td>
+            <td><span class="model-badge badge-paid">需付費/多模態</span></td>
+            <td>$0.10 / 1M<br>(~9.1 Neurons)</td>
+            <td>$0.30 / 1M<br>(~27.3 Neurons)</td>
+            <td>~15 Neurons<br><small style="color:var(--text-muted);">每天免費跑 650 次</small></td>
+            <td>Google 最新輕量旗艦！<b>性價比之王</b>，速度奇快，且費用是所有大模型中最便宜的。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Qwen 3 30B</span><br><small style="color:var(--text-muted);">@cf/qwen/qwen3-30b-a3b-fp8</small></td>
+            <td><span class="model-badge badge-free">免費/無須條款</span></td>
+            <td>$0.497 / 1M<br>(~45.2 Neurons)</td>
+            <td>$4.881 / 1M<br>(~443.8 Neurons)</td>
+            <td>~230 Neurons<br><small style="color:var(--text-muted);">每天免費跑 43 次</small></td>
+            <td>Alibaba 最新 MoE 旗艦，<b>繁體中文理解力最強</b>，語氣優美自然，文案品質極佳。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">DeepSeek-R1 32B</span><br><small style="color:var(--text-muted);">@cf/deepseek-ai/deepseek-r1-distill-qwen-32b</small></td>
+            <td><span class="model-badge badge-paid">需付費/深度推理</span></td>
+            <td>$0.497 / 1M<br>(~45.2 Neurons)</td>
+            <td>$4.881 / 1M<br>(~443.8 Neurons)</td>
+            <td>~230 Neurons<br><small style="color:var(--text-muted);">每天免費跑 43 次</small></td>
+            <td>基於 Qwen 的 R1 蒸餾版。<b>智商天花板</b>，具備深度推理思考標籤，行銷切入點極為精準。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Llama 3.3 70B</span><br><small style="color:var(--text-muted);">@cf/meta/llama-3.3-70b-instruct-fp8-fast</small></td>
+            <td><span class="model-badge badge-paid">需付費/超大尺寸</span></td>
+            <td>$0.497 / 1M<br>(~45.2 Neurons)</td>
+            <td>$4.881 / 1M<br>(~443.8 Neurons)</td>
+            <td>~230 Neurons<br><small style="color:var(--text-muted);">每天免費跑 43 次</small></td>
+            <td>Meta 目前最強的開源超大模型，邏輯、推理與細節撰寫均為世界一流。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. Vision Models Table -->
+    <div class="table-card">
+      <div class="table-title">🖼️ 內建 AI 視覺模型 (圖片分析 / OCR / 標籤辨識)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>模型名稱</th>
+            <th>授權與等級</th>
+            <th>輸入計費 / 1K Token 消耗</th>
+            <th>輸出計費 / 1K Token 消耗</th>
+            <th>單次執行消耗 (估算)</th>
+            <th>主要優勢與適合場景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="model-badge">Llama 3.2 11B Vision</span><br><small style="color:var(--text-muted);">@cf/meta/llama-3.2-11b-vision-instruct</small></td>
+            <td><span class="model-badge badge-free">免費/預設</span></td>
+            <td>$0.05 / 1M<br>(~4.4 Neurons)</td>
+            <td>$0.68 / 1M<br>(~61.5 Neurons)</td>
+            <td>~32 Neurons<br><small style="color:var(--text-muted);">每天免費跑 310 次</small></td>
+            <td>預設視覺模型，性能與速度極佳，適合一般產品海報與場景內容識別。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">LLaVA 1.5 7B</span><br><small style="color:var(--text-muted);">@cf/llava-hf/llava-1.5-7b-hf</small></td>
+            <td><span class="model-badge badge-free">免費/無須條款</span></td>
+            <td>$0.15 / 1M<br>(~13.6 Neurons)</td>
+            <td>$0.45 / 1M<br>(~40.9 Neurons)</td>
+            <td>~23 Neurons<br><small style="color:var(--text-muted);">每天免費跑 430 次</small></td>
+            <td>免授權即開即用！知名開源多模態模型，專精於視覺文字偵測 (OCR) 與問答。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Gemma 4 26B (Vision)</span><br><small style="color:var(--text-muted);">@cf/google/gemma-4-26b-a4b-it</small></td>
+            <td><span class="model-badge badge-paid">需付費/多模態</span></td>
+            <td>$0.10 / 1M<br>(~9.1 Neurons)</td>
+            <td>$0.30 / 1M<br>(~27.3 Neurons)</td>
+            <td>~15 Neurons<br><small style="color:var(--text-muted);">每天免費跑 650 次</small></td>
+            <td>Google 全新雙模態模型，圖片理解力與 OCR 精準度極高，且費用是視覺模型中最便宜的。</td>
+          </tr>
+          <tr>
+            <td><span class="model-badge">Gemini 3.5 Flash</span><br><small style="color:var(--text-muted);">@cf/google/gemini-3.5-flash</small></td>
+            <td><span class="model-badge badge-paid">需付費/第三方</span></td>
+            <td>$0.10 / 1M<br>(~9.1 Neurons)</td>
+            <td>$0.30 / 1M<br>(~27.3 Neurons)</td>
+            <td>~15 Neurons<br><small style="color:var(--text-muted);">每天免費跑 650 次</small></td>
+            <td>Google 官方最新第三方模型，具備最頂尖的 OCR 與結構化資料解析能力。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</body>
+</html>
